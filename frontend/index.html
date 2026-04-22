@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>RAG Chat</title>
+    <style>
+        body {
+            font-family: Arial;
+            max-width: 600px;
+            margin: 50px auto;
+        }
+        #chat {
+            border: 1px solid #ccc;
+            padding: 10px;
+            height: 400px;
+            overflow-y: auto;
+        }
+        .msg {
+            margin: 10px 0;
+        }
+        .user { color: blue; }
+        .bot { color: green; }
+    </style>
+</head>
+<body>
+
+<h2>RAG 智能问答</h2>
+
+<div id="chat"></div>
+
+<input id="input" style="width:80%;" placeholder="输入问题..." />
+<button onclick="send()">发送</button>
+
+<script>
+async function send() {
+    const input = document.getElementById("input");
+    const chat = document.getElementById("chat");
+
+    const question = input.value;
+    if (!question) return;
+
+    // 显示用户消息
+    chat.innerHTML += `<div class="msg user">你: ${question}</div>`;
+
+    input.value = "";
+
+    // 调用后端
+    const res = await fetch("http://127.0.0.1:8000/ask", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+            question: question,
+            session_id: "web-user"
+        })
+    });
+
+    const data = await res.json();
+
+    // 显示AI回答
+    chat.innerHTML += `<div class="msg bot">AI: ${data.answer}</div>`;
+
+    chat.scrollTop = chat.scrollHeight;
+}
+</script>
+
+</body>
+</html>
